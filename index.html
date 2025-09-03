@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Wedding Category Breakdown</title>
+    <!-- Google Fonts -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Dancing+Script:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <!-- Font Awesome -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <style>
+      :root {
+        --primary-color: #d4a5a5;
+        --secondary-color: #f8f4f1;
+        --accent-color: #fdfaf7;
+        --text-color: #6d4c41;
+        --light-text: #8d6e63;
+        --border-color: rgba(212, 165, 165, 0.15);
+        --success-color: #c8e6c9;
+        --warning-color: #ffe0b2;
+        --danger-color: #ffcdd2;
+        --white: #ffffff;
+        --light-gray: #fafafa;
+        --card-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        font-family: "Inter", sans-serif;
+        background-color: var(--light-gray);
+        color: var(--text-color);
+        line-height: 1.5;
+        padding: 20px;
+        font-weight: 300;
+      }
+
+      .widget {
+        max-width: 900px;
+        margin: 0 auto;
+        background: var(--white);
+        border-radius: 8px;
+        box-shadow: var(--card-shadow);
+        overflow: hidden;
+        border: 1px solid var(--border-color);
+      }
+
+      /* Header */
+      .widget-header {
+        background: linear-gradient(135deg, var(--primary-color), #e6b8b8);
+        color: var(--white);
+        padding: 20px;
+        text-align: center;
+      }
+
+      h1 {
+        font-family: "Dancing Script", cursive;
+        font-size: 2.2rem;
+        font-weight: 600;
+      }
+
+      /* Category Breakdown */
+      .widget-content {
+        padding: 20px;
+      }
+
+      .category-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 24px;
+        margin-top: 16px;
+      }
+
+      .category-card {
+        background: var(--accent-color);
+        border-radius: 8px;
+        padding: 20px;
+        text-align: center;
+        border: 1px solid var(--border-color);
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .category-card:hover {
+        box-shadow: 0 6px 16px rgba(212, 165, 165, 0.15);
+        transform: translateY(-3px);
+      }
+
+      .category-icon {
+        width: 50px;
+        height: 50px;
+        background: var(--secondary-color);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--primary-color);
+        margin: 0 auto 16px;
+        font-size: 1.4rem;
+      }
+
+      .category-name {
+        font-family: "Playfair Display", serif;
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: var(--text-color);
+        margin-bottom: 8px;
+      }
+
+      .category-amount {
+        font-family: "Inter", sans-serif;
+        font-size: 0.9rem;
+        color: var(--light-text);
+        margin-bottom: 16px;
+      }
+
+      /* Circular Progress Bar */
+      .progress-circle {
+        position: relative;
+        width: 120px;
+        height: 120px;
+        margin: 0 auto;
+      }
+
+      .progress-circle svg {
+        transform: rotate(-90deg);
+      }
+
+      .progress-circle-bg {
+        fill: none;
+        stroke: var(--light-gray);
+        stroke-width: 8;
+      }
+
+      .progress-circle-fill {
+        fill: none;
+        stroke: var(--primary-color);
+        stroke-width: 8;
+        stroke-linecap: round;
+        transition: stroke-dasharray 0.5s ease, stroke-dashoffset 0.5s ease;
+      }
+
+      .progress-text {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        font-family: "Playfair Display", serif;
+        font-size: 1.2rem;
+        font-weight: 600;
+        color: var(--text-color);
+      }
+
+      /* Empty State */
+      .empty-state {
+        text-align: center;
+        padding: 40px 20px;
+        color: var(--light-text);
+      }
+
+      .empty-state i {
+        font-size: 3rem;
+        margin-bottom: 16px;
+        color: var(--primary-color);
+      }
+
+      .empty-state p {
+        font-family: "Inter", sans-serif;
+        font-size: 1rem;
+      }
+
+      .sync-indicator {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        background: var(--white);
+        padding: 8px 12px;
+        border-radius: 16px;
+        box-shadow: var(--card-shadow);
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 13px;
+        color: var(--light-text);
+        opacity: 0;
+        transition: opacity 0.3s;
+        border: 1px solid var(--border-color);
+      }
+
+      .sync-indicator.show {
+        opacity: 1;
+      }
+
+      .sync-indicator i {
+        color: var(--success-color);
+        font-size: 12px;
+      }
+
+      /* Responsive */
+      @media (max-width: 768px) {
+        .category-grid {
+          grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+          gap: 16px;
+        }
+
+        .progress-circle {
+          width: 100px;
+          height: 100px;
+        }
+
+        .category-icon {
+          width: 40px;
+          height: 40px;
+          font-size: 1.2rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="widget">
+      <div class="widget-header">
+        <h1>Category Breakdown</h1>
+      </div>
+
+      <div class="widget-content">
+        <div class="category-grid" id="category-grid">
+          <div class="empty-state">
+            <i class="fas fa-chart-pie"></i>
+            <p>
+              No expenses added yet. Add expenses to see category breakdown!
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sync-indicator" id="sync-indicator">
+      <i class="fas fa-sync-alt"></i>
+      <span>Syncing data...</span>
+    </div>
+
+    <script>
+      document.addEventListener("DOMContentLoaded", () => {
+        // Elements
+        const categoryGrid = document.getElementById("category-grid");
+        const syncIndicator = document.getElementById("sync-indicator");
+
+        // Data
+        let totalBudget = 0;
+        let expenses = [];
+
+        // Category data
+        const categoryData = {
+          venue: { name: "Venue", icon: "fas fa-building", color: "#d4a5a5" },
+          catering: {
+            name: "Catering",
+            icon: "fas fa-utensils",
+            color: "#e57373",
+          },
+          photography: {
+            name: "Photography",
+            icon: "fas fa-camera",
+            color: "#81c784",
+          },
+          attire: { name: "Attire", icon: "fas fa-tshirt", color: "#ffb74d" },
+          flowers: { name: "Flowers", icon: "fas fa-spa", color: "#ba68c8" },
+          music: { name: "Music", icon: "fas fa-music", color: "#4fc3f7" },
+          decorations: {
+            name: "Decorations",
+            icon: "fas fa-paint-brush",
+            color: "#4db6ac",
+          },
+          rings: { name: "Rings", icon: "fas fa-ring", color: "#f06292" },
+          other: { name: "Other", icon: "fas fa-ellipsis-h", color: "#a1887f" },
+        };
+
+        // Format currency
+        function formatCurrency(amount) {
+          return new Intl.NumberFormat("en-US", {
+            style: "currency",
+            currency: "USD",
+            minimumFractionDigits: 2,
+          }).format(amount);
+        }
+
+        // Create circular progress bar
+        function createProgressCircle(percentage, color) {
+          const radius = 52;
+          const circumference = 2 * Math.PI * radius;
+          const offset = circumference - (percentage / 100) * circumference;
+
+          return `
+                    <div class="progress-circle">
+                        <svg width="120" height="120">
+                            <circle class="progress-circle-bg" cx="60" cy="60" r="${radius}"></circle>
+                            <circle class="progress-circle-fill" cx="60" cy="60" r="${radius}"
+                                stroke="${color}"
+                                stroke-dasharray="${circumference}"
+                                stroke-dashoffset="${offset}">
+                            </circle>
+                        </svg>
+                        <div class="progress-text">${percentage.toFixed(
+                          0
+                        )}%</div>
+                    </div>
+                `;
+        }
+
+        // Load from local storage
+        function loadData() {
+          const savedBudget = localStorage.getItem("weddingTotalBudget");
+          const savedExpenses = localStorage.getItem("weddingExpenses");
+
+          if (savedBudget) {
+            totalBudget = parseFloat(savedBudget);
+          }
+
+          if (savedExpenses) {
+            expenses = JSON.parse(savedExpenses);
+          }
+
+          renderCategoryBreakdown();
+        }
+
+        // Render category breakdown
+        function renderCategoryBreakdown() {
+          if (expenses.length === 0) {
+            categoryGrid.innerHTML = `
+                        <div class="empty-state">
+                            <i class="fas fa-chart-pie"></i>
+                            <p>No expenses added yet. Add expenses to see category breakdown!</p>
+                        </div>
+                    `;
+            return;
+          }
+
+          // Calculate category totals
+          const categoryTotals = {};
+          expenses.forEach((expense) => {
+            if (!categoryTotals[expense.category]) {
+              categoryTotals[expense.category] = 0;
+            }
+            categoryTotals[expense.category] += expense.amount;
+          });
+
+          // Sort categories by amount (highest first)
+          const sortedCategories = Object.entries(categoryTotals).sort(
+            (a, b) => b[1] - a[1]
+          );
+
+          categoryGrid.innerHTML = "";
+
+          sortedCategories.forEach(([category, amount]) => {
+            const percentage =
+              totalBudget > 0 ? (amount / totalBudget) * 100 : 0;
+            const categoryInfo = categoryData[category];
+
+            const categoryCard = document.createElement("div");
+            categoryCard.className = "category-card";
+            categoryCard.innerHTML = `
+                        <div class="category-icon">
+                            <i class="${categoryInfo.icon}"></i>
+                        </div>
+                        <div class="category-name">${categoryInfo.name}</div>
+                        <div class="category-amount">${formatCurrency(
+                          amount
+                        )}</div>
+                        ${createProgressCircle(percentage, categoryInfo.color)}
+                    `;
+
+            categoryGrid.appendChild(categoryCard);
+          });
+        }
+
+        // Show sync indicator
+        function showSyncIndicator() {
+          syncIndicator.classList.add("show");
+          setTimeout(() => {
+            syncIndicator.classList.remove("show");
+          }, 1000);
+        }
+
+        // Listen for storage changes to sync with other components
+        window.addEventListener("storage", (event) => {
+          if (
+            event.key === "weddingTotalBudget" ||
+            event.key === "weddingExpenses"
+          ) {
+            loadData();
+            showSyncIndicator();
+          }
+        });
+
+        // Initialize
+        loadData();
+
+        // Refresh data every 2 seconds to stay in sync
+        setInterval(loadData, 2000);
+      });
+    </script>
+  </body>
+</html>
